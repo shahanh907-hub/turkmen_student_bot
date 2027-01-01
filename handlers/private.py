@@ -3,6 +3,7 @@ from aiogram.types import Message, ReplyKeyboardMarkup, KeyboardButton, InlineKe
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
+from urllib.parse import urlencode
 
 import database as db
 
@@ -20,6 +21,10 @@ class TripStates(StatesGroup):
 # Состояния для жилья
 class HousingStates(StatesGroup):
     waiting_for_text = State()
+
+class JobStates(StatesGroup):
+    waiting_for_description = State()
+    waiting_for_contact = State()
 
 # Состояния для проверки
 class CheckStates(StatesGroup):
@@ -42,7 +47,12 @@ def private_keyboard():
             [KeyboardButton(text="🚗 Поездки"), KeyboardButton(text="🏠 Жильё")],
             [KeyboardButton(text="💰 Обмен валют"), KeyboardButton(text="📢 Объявления")],
             [KeyboardButton(text="🏢 Организации"), KeyboardButton(text="📢 Канал")],
-            [KeyboardButton(text="❓ Помощь")]
+            [KeyboardButton(text="🌆 Город и встречи"), KeyboardButton(text="⏰ Напоминания")],
+            [KeyboardButton(text="🎓 Вузы Перми")],
+            [KeyboardButton(text="🛂 Виза и документы")],
+            [KeyboardButton(text="💼 Работа и подработка")],
+            [KeyboardButton(text="📣 Пригласить друзей")],
+            [KeyboardButton(text="🌐 Язык / Dil"), KeyboardButton(text="❓ Вопросы и ответы"), KeyboardButton(text="ℹ️ Помощь")]
         ],
         resize_keyboard=True
     )
@@ -70,9 +80,31 @@ async def private_start(message: Message):
         f"• 💰 Безопасный обмен валют\n"
         f"• 📢 Доска объявлений\n"
         f"• 🏢 Давать контакты организаций\n"
-        f"• 📢 Новости и канал\n\n"
+        f"• 📢 Новости и канал\n"
+        f"• 🎓 Новости вузов со ссылками на источники\n"
+        f"• 💼 Искать и публиковать подработку\n\n"
         f"👇 Нажимай на кнопки внизу!",
         reply_markup=private_keyboard()
+    )
+
+@router.message(F.text == "📣 Пригласить друзей")
+async def invite_friends(message: Message):
+    if message.chat.type != "private":
+        return
+    bot_info = await message.bot.get_me()
+    if not bot_info.username:
+        await message.answer("Не удалось получить ссылку на бота. Попробуй позже.")
+        return
+    bot_url = f"https://t.me/{bot_info.username}"
+    share_url = "https://t.me/share/url?" + urlencode({
+        "url": bot_url,
+        "text": "Полезный бот для туркменов в Перми: документы, работа, жильё и новости вузов.",
+    })
+    await message.answer(
+        "Пригласи друзей, которым может пригодиться помощь и проверенная информация.",
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
+            InlineKeyboardButton(text="📣 Поделиться ботом", url=share_url),
+        ]]),
     )
 
 @router.message(F.text == "🚫 ЧС")
@@ -555,7 +587,7 @@ async def private_channel(message: Message):
         reply_markup=keyboard
     )
 
-@router.message(F.text == "❓ Помощь")
+@router.message(F.text == "ℹ️ Помощь")
 async def private_help(message: Message):
     if message.chat.type != 'private':
         return
@@ -607,6 +639,162 @@ async def private_help(message: Message):
         reply_markup=private_keyboard()
     )
 
+@router.message(F.text == "❓ Вопросы и ответы")
+async def frequently_asked_questions(message: Message):
+    if message.chat.type != 'private':
+        return
+
+    await message.answer(
+        "❓ ВОПРОСЫ И ОТВЕТЫ\n\n"
+        "🚀 Как начать пользоваться ботом?\n"
+        "Выбери нужный раздел в меню — бот подскажет, что делать дальше.\n\n"
+        "💼 Как найти подработку или разместить вакансию?\n"
+        "Открой «Работа и подработка», чтобы посмотреть объявления или добавить своё.\n\n"
+        "🏠 Как разместить жильё или найти попутчика?\n"
+        "Открой «Жильё» или «Поездки» и выбери добавление либо просмотр объявлений.\n\n"
+        "📢 Как подать обычное объявление?\n"
+        "Открой раздел «Объявления» и следуй подсказкам бота.\n\n"
+        "🛂 Где уточнить правила по визе и миграционному учету?\n"
+        "Открой «Виза и документы»: там есть общие памятки и ссылки на официальные источники. "
+        "Точные требования уточняй для своего статуса.\n\n"
+        "⏰ Как поставить напоминание?\n"
+        "Открой «Напоминания» и укажи короткое название и дату. Бот напомнит за 7 и 1 день.\n\n"
+        "🌐 Как переключить язык?\n"
+        "Нажми «Язык / Dil» и выбери русский или Türkmençe.\n\n"
+        "🔒 Как безопасно пользоваться объявлениями?\n"
+        "Проверяй условия напрямую, не отправляй незнакомым людям деньги и не публикуй "
+        "паспортные данные, коды подтверждения или банковские реквизиты.",
+        reply_markup=private_keyboard()
+    )
+
+@router.message(F.text == "💼 Работа и подработка")
+async def jobs_menu(message: Message):
+    if message.chat.type != 'private':
+        return
+
+    keyboard = ReplyKeyboardMarkup(
+        keyboard=[
+            [KeyboardButton(text="📋 Найти подработку")],
+            [KeyboardButton(text="➕ Разместить вакансию")],
+            [KeyboardButton(text="🔙 Назад")]
+        ],
+        resize_keyboard=True
+    )
+    await message.answer(
+        "💼 РАБОТА И ПОДРАБОТКА\n\n"
+        "Ищи предложения от сообщества или опубликуй вакансию/услугу.\n"
+        "Не отправляй предоплату и личные документы незнакомым работодателям.",
+        reply_markup=keyboard
+    )
+
+@router.message(F.text == "📋 Найти подработку")
+async def view_job_posts(message: Message):
+    if message.chat.type != 'private':
+        return
+
+    items = db.get_recent_job_posts()
+    if not items:
+        await message.answer(
+            "💼 Пока нет объявлений о работе.\n"
+            "Будь первым — нажми «➕ Разместить вакансию»."
+        )
+        return
+
+    header = "💼 ПОСЛЕДНИЕ ПРЕДЛОЖЕНИЯ\n\n"
+    text = header
+    for description, contact, created_date in items:
+        date = created_date[:10] if created_date else "дата не указана"
+        entry = f"📝 {description}\n📞 Контакт: {contact}\n📅 {date}\n\n"
+        if len(text) + len(entry) > 3500:
+            await message.answer(text.rstrip())
+            text = ""
+        text += entry
+
+    if text.strip():
+        await message.answer(text.rstrip(), reply_markup=private_keyboard())
+
+@router.message(F.text == "➕ Разместить вакансию")
+async def add_job_start(message: Message, state: FSMContext):
+    if message.chat.type != 'private' or not message.from_user:
+        return
+
+    await state.set_state(JobStates.waiting_for_description)
+    await message.answer(
+        "📝 Напиши объявление: какая работа нужна/предлагается, город, график и оплату.\n"
+        "Если у тебя есть Telegram username, он добавится автоматически.\n\n"
+        "Для отмены нажми «❌ Отмена».",
+        reply_markup=ReplyKeyboardMarkup(
+            keyboard=[[KeyboardButton(text="❌ Отмена")]],
+            resize_keyboard=True
+        )
+    )
+
+@router.message(JobStates.waiting_for_description)
+async def save_job_post(message: Message, state: FSMContext):
+    if not message.from_user or not message.text:
+        return
+
+    if message.text == "❌ Отмена":
+        await state.clear()
+        await message.answer("Публикация отменена.", reply_markup=private_keyboard())
+        return
+
+    description = message.text.strip()
+    if not description:
+        await message.answer("Напиши описание вакансии или подработки.")
+        return
+
+    if len(description) > 3000:
+        await message.answer("Сократи объявление до 3000 символов, пожалуйста.")
+        return
+
+    await state.update_data(job_description=description)
+    if not message.from_user.username:
+        await state.set_state(JobStates.waiting_for_contact)
+        await message.answer(
+            "У тебя не указан Telegram username. Напиши контакт, который можно "
+            "публично показать в объявлении (например, номер телефона или @username)."
+        )
+        return
+
+    db.add_job_post(
+        message.from_user.id,
+        description,
+        f"@{message.from_user.username}"
+    )
+    await state.clear()
+    await message.answer(
+        "✅ Объявление о работе опубликовано.",
+        reply_markup=private_keyboard()
+    )
+
+@router.message(JobStates.waiting_for_contact)
+async def save_job_post_with_contact(message: Message, state: FSMContext):
+    if not message.from_user or not message.text:
+        return
+
+    if message.text == "❌ Отмена":
+        await state.clear()
+        await message.answer("Публикация отменена.", reply_markup=private_keyboard())
+        return
+
+    contact = message.text.strip()
+    if not contact:
+        await message.answer("Напиши публичный контакт или нажми «❌ Отмена».")
+        return
+
+    data = await state.get_data()
+    db.add_job_post(
+        message.from_user.id,
+        data["job_description"],
+        contact
+    )
+    await state.clear()
+    await message.answer(
+        "✅ Объявление о работе опубликовано.",
+        reply_markup=private_keyboard()
+    )
+
 @router.message(F.text == "🔙 Назад")
 async def go_back(message: Message, state: FSMContext):
     if message.chat.type != 'private':
@@ -619,4 +807,4 @@ async def go_back(message: Message, state: FSMContext):
     await message.answer(
         "👋 Главное меню",
         reply_markup=private_keyboard()
-    )
+    )

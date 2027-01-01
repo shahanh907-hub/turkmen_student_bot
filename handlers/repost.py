@@ -3,11 +3,13 @@ from aiogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton
 from aiogram.filters import Command
 import sqlite3
 import datetime
+import os
 from typing import Optional
+from database import DB_PATH
 
 router = Router()
 
-CHANNEL_ID = -1001234567890  # Узнай через @getidsbot
+CHANNEL_ID = os.getenv("REPOST_CHANNEL_ID")
 
 KEYWORDS = [
     'продаю', 'продам', 'куплю', 'ищу', 'сдаю', 'сниму',
@@ -26,7 +28,7 @@ def is_advertisement(text: str) -> bool:
     return False
 
 def save_ad_to_db(user_id: int, username: str, text: str):
-    conn = sqlite3.connect('bot.db')
+    conn = sqlite3.connect(DB_PATH)
     cur = conn.cursor()
     cur.execute('''
     CREATE TABLE IF NOT EXISTS reposted_ads (
@@ -46,6 +48,16 @@ def save_ad_to_db(user_id: int, username: str, text: str):
     conn.close()
 
 async def send_to_channel(bot, user_name: str, ad_text: str, original_message: Optional[Message] = None):
+    if not CHANNEL_ID:
+        print("Ошибка отправки в канал: REPOST_CHANNEL_ID не задан")
+        return False
+
+    try:
+        channel_id = int(CHANNEL_ID)
+    except ValueError:
+        print("Ошибка отправки в канал: REPOST_CHANNEL_ID должен быть числовым ID")
+        return False
+
     channel_text = (
         f"📢 Рекламное объявление\n\n"
         f"{ad_text}\n\n"
@@ -64,7 +76,7 @@ async def send_to_channel(bot, user_name: str, ad_text: str, original_message: O
     
     try:
         await bot.send_message(
-            chat_id=CHANNEL_ID,
+            chat_id=channel_id,
             text=channel_text,
             reply_markup=keyboard
         )
@@ -119,4 +131,4 @@ async def check_and_repost(message: Message):
         await message.reply(
             f"❌ Не удалось отправить объявление в канал.\n"
             f"Попробуйте позже или напишите в личку боту."
-        )
+        )
