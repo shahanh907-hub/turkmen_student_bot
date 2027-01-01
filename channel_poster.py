@@ -2,6 +2,7 @@ import sqlite3
 import datetime
 import asyncio
 from aiogram import Bot
+from database import DB_PATH
 
 class ChannelPoster:
     def __init__(self, bot: Bot, channel_id: int):
@@ -15,7 +16,7 @@ class ChannelPoster:
         message = await self.bot.send_message(self.channel_id, text)
         
         # Сохраняем в базу
-        conn = sqlite3.connect('bot.db')
+        conn = sqlite3.connect(DB_PATH)
         cur = conn.cursor()
         cur.execute('''
         INSERT INTO channel_posts (post_id, title, content, category, date)
@@ -47,4 +48,4 @@ class ChannelPoster:
             "💪 Фитнес клуб Скала (для студентов ПНИПУ)",
             "ул. Пушкина, 72\n4500 руб за 10 месяцев\nperm.skala-sportclub.ru",
             "скидки"
-        )
+        )

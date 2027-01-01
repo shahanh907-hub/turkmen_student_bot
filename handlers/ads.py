@@ -5,6 +5,7 @@ from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 import sqlite3
 import datetime
+from database import DB_PATH
 
 router = Router()
 
@@ -13,7 +14,7 @@ class AdsStates(StatesGroup):
     waiting_for_type = State()
 
 def init_ads_db():
-    conn = sqlite3.connect('bot.db')
+    conn = sqlite3.connect(DB_PATH)
     cur = conn.cursor()
     cur.execute('''
     CREATE TABLE IF NOT EXISTS ads (
@@ -58,7 +59,7 @@ async def ads_all(callback: CallbackQuery):
         await callback.answer()
         return
     
-    conn = sqlite3.connect('bot.db')
+    conn = sqlite3.connect(DB_PATH)
     cur = conn.cursor()
     cur.execute('SELECT username, ad_text, created_date FROM ads ORDER BY id DESC LIMIT 10')
     ads = cur.fetchall()
@@ -138,7 +139,7 @@ async def ads_get_type(callback: CallbackQuery, state: FSMContext):
     data = await state.get_data()
     ad_text = data.get('ad_text')
     
-    conn = sqlite3.connect('bot.db')
+    conn = sqlite3.connect(DB_PATH)
     cur = conn.cursor()
     cur.execute('''
     INSERT INTO ads (user_id, username, ad_text, ad_type, created_date)
@@ -171,7 +172,7 @@ async def ads_my(callback: CallbackQuery):
         await callback.answer()
         return
     
-    conn = sqlite3.connect('bot.db')
+    conn = sqlite3.connect(DB_PATH)
     cur = conn.cursor()
     cur.execute('SELECT ad_text, created_date, views FROM ads WHERE user_id = ? ORDER BY id DESC', 
                 (callback.from_user.id,))
@@ -228,4 +229,4 @@ async def back_to_ads_menu(callback: CallbackQuery):
         "• 📊 Мои объявления",
         reply_markup=keyboard
     )
-    await callback.answer()
+    await callback.answer()

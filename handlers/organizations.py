@@ -80,6 +80,7 @@ async def show_org_menu(message: Message):
         [InlineKeyboardButton(text=CATEGORIES['insurance'], callback_data="cat_insurance")],
         [InlineKeyboardButton(text=CATEGORIES['medbook'], callback_data="cat_medbook")],
         [InlineKeyboardButton(text=CATEGORIES['fitness'], callback_data="cat_fitness")],
+        [InlineKeyboardButton(text="⚠️ Контакт устарел?", callback_data="community:report-contact")],
         [InlineKeyboardButton(text="🔙 Главное меню", callback_data="back_to_main")]
     ])
     

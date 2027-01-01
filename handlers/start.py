@@ -1,5 +1,5 @@
 from aiogram import Router
-from aiogram.types import Message, ReplyKeyboardMarkup, KeyboardButton
+from aiogram.types import KeyboardButton, Message, ReplyKeyboardMarkup
 from aiogram.filters import Command
 
 import database as db
@@ -13,7 +13,12 @@ def main_keyboard():
             [KeyboardButton(text="🚗 Поездки"), KeyboardButton(text="🏠 Жильё")],
             [KeyboardButton(text="💰 Обмен валют"), KeyboardButton(text="📢 Объявления")],
             [KeyboardButton(text="🏢 Организации"), KeyboardButton(text="📢 Канал")],
-            [KeyboardButton(text="❓ Помощь")]
+            [KeyboardButton(text="🌆 Город и встречи"), KeyboardButton(text="⏰ Напоминания")],
+            [KeyboardButton(text="🎓 Вузы Перми")],
+            [KeyboardButton(text="🛂 Виза и документы")],
+            [KeyboardButton(text="💼 Работа и подработка")],
+            [KeyboardButton(text="📣 Пригласить друзей")],
+            [KeyboardButton(text="🌐 Язык / Dil"), KeyboardButton(text="❓ Вопросы и ответы"), KeyboardButton(text="ℹ️ Помощь")]
         ],
         resize_keyboard=True
     )
@@ -31,7 +36,7 @@ async def cmd_start(message: Message):
     
     await message.answer(
         f"👋 Привет, {first_name}!\n\n"
-        f"🇹🇲 Я бот-помощник туркменских студентов\n\n"
+        f"🇹🇲 Я бот-помощник для туркменов в Перми\n\n"
         f"📌 Что я умею:\n"
         f"• 🚫 Добавлять мошенников в ЧС\n"
         f"• ✅ Проверять людей\n"
@@ -40,7 +45,12 @@ async def cmd_start(message: Message):
         f"• 💰 Безопасный обмен валют\n"
         f"• 📢 Доска объявлений\n"
         f"• 🏢 Давать контакты организаций\n"
-        f"• 📢 Канал с новостями\n\n"
+        f"• 📢 Канал с новостями\n"
+        f"• 🛂 Официальные источники по визе и документам\n"
+        f"• 💼 Искать и публиковать подработку\n\n"
+        f"• 🌆 Афиша и контакты сообщества\n"
+        f"• 🎓 Новости вузов со ссылками на источники\n"
+        f"• ⏰ Напоминания о выбранных датах\n\n"
         f"👇 Нажимай на кнопки внизу!",
         reply_markup=main_keyboard()
-    )
+    )
